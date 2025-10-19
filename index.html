@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ditverse.store</title>
+  <style>
+    :root {
+      --primary: #00bfff;
+      --accent: #007acc;
+      --bg: #e9faff;
+      --text: #023247;
+    }
+
+    * {
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      width: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      color: white;
+      padding: 30px 8vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    main {
+      width: 100%;
+      padding: 60px 10vw;
+      text-align: center;
+      background: linear-gradient(to bottom right, #b3ecff, #e6faff);
+      min-height: 90vh;
+    }
+
+    .hero {
+      max-width: 900px;
+      margin: 0 auto 70px;
+      animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(30px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .hero h2 {
+      font-size: 3rem;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      line-height: 1.8;
+      color: #03445c;
+    }
+
+    .products {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 40px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 18px;
+      width: 350px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+      padding: 35px 25px;
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+    }
+
+    .card h3 {
+      color: var(--accent);
+      font-size: 1.4rem;
+      margin-top: 0;
+    }
+
+    .price {
+      font-weight: bold;
+      color: var(--accent);
+      font-size: 1.3rem;
+    }
+
+    .btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 30px;
+      font-size: 1.05rem;
+      margin-top: 20px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background-color: var(--accent);
+    }
+
+    /* Checkout Page */
+    #checkout {
+      display: none;
+      animation: fadeIn 0.8s ease;
+      text-align: center;
+    }
+
+    .qris-box {
+      background: white;
+      border-radius: 18px;
+      padding: 30px;
+      display: inline-block;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+      margin-top: 30px;
+    }
+
+    .qris-box img {
+      width: 320px;
+      height: auto;
+      border-radius: 15px;
+      margin-top: 15px;
+    }
+
+    .popup {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.2);
+      width: 320px;
+      display: none;
+      animation: fadeIn 0.5s ease;
+      z-index: 999;
+    }
+
+    .popup-header {
+      background: var(--primary);
+      color: white;
+      padding: 14px;
+      font-weight: 600;
+      border-radius: 14px 14px 0 0;
+    }
+
+    .popup-body {
+      padding: 16px;
+      text-align: center;
+    }
+
+    .popup-body a {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    footer {
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      color: white;
+      text-align: center;
+      padding: 25px 0;
+      font-size: 0.95rem;
+      letter-spacing: 0.3px;
+    }
+
+    @media (max-width: 768px) {
+      .hero h2 {
+        font-size: 2.1rem;
+      }
+      .card {
+        width: 90%;
+      }
+    }
+  </style>
+  <link rel="manifest" href="manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js');
+  }
+</script>
+</head>
+<body>
+  <header>
+  <h1>Jasa Dan Produk Ditverse Digital</h1>
+</header>
+
+<!-- Popup Login / Daftar -->
+<div id="authOverlay">
+  <div class="auth-box" id="loginBox">
+    <h2>Masuk ke Ditverse Marketing</h2>
+    <input type="text" id="loginUser" placeholder="Username" />
+    <input type="password" id="loginPass" placeholder="Password" />
+    <button onclick="login()">Masuk</button>
+    <p>Belum punya akun? <a href="#" onclick="showRegister()">Daftar di sini</a></p>
+    <p id="loginError" class="error"></p>
+  </div>
+
+  <div class="auth-box" id="registerBox" style="display:none;">
+    <h2>Buat Akun Baru</h2>
+    <input type="text" id="regUser" placeholder="Username baru" />
+    <input type="password" id="regPass" placeholder="Password" />
+    <button onclick="register()">Daftar</button>
+    <p>Sudah punya akun? <a href="#" onclick="showLogin()">Masuk</a></p>
+    <p id="regError" class="error"></p>
+  </div>
+</div>
+
+<style>
+  #authOverlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+  }
+
+  .auth-box {
+    background: white;
+    padding: 40px 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    text-align: center;
+    width: 340px;
+    animation: popIn 0.5s ease;
+  }
+
+  @keyframes popIn {
+    from {transform: scale(0.8); opacity: 0;}
+    to {transform: scale(1); opacity: 1;}
+  }
+
+  .auth-box h2 {
+    color: #007acc;
+    margin-bottom: 25px;
+  }
+
+  .auth-box input {
+    width: 90%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+  }
+
+  .auth-box button {
+    width: 95%;
+    padding: 12px;
+    background: linear-gradient(90deg,#00bfff,#007acc);
+    border: none;
+    color: white;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.3s;
+  }
+
+  .auth-box button:hover {
+    background: linear-gradient(90deg,#009de0,#006cb5);
+  }
+
+  .auth-box p {
+    margin-top: 10px;
+    font-size: 0.9rem;
+  }
+
+  .auth-box a {
+    color: #007acc;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .auth-box a:hover {
+    text-decoration: underline;
+  }
+
+  .error {
+    color: red;
+    font-size: 0.9rem;
+    margin-top: 5px;
+  }
+</style>
+
+<script>
+  // Cek apakah user sudah login
+  window.onload = function() {
+    const user = localStorage.getItem("loggedInUser");
+    if (user) {
+      document.getElementById("authOverlay").style.display = "none";
+    }
+  };
+
+  function showRegister() {
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("registerBox").style.display = "block";
+  }
+
+  function showLogin() {
+    document.getElementById("registerBox").style.display = "none";
+    document.getElementById("loginBox").style.display = "block";
+  }
+
+  function register() {
+    const username = document.getElementById("regUser").value.trim();
+    const password = document.getElementById("regPass").value.trim();
+    const regError = document.getElementById("regError");
+
+    if (!username || !password) {
+      regError.textContent = "Semua kolom wajib diisi!";
+      return;
+    }
+
+    // Simpan akun ke localStorage
+    if (localStorage.getItem(username)) {
+      regError.textContent = "Username sudah digunakan!";
+      return;
+    }
+
+    localStorage.setItem(username, password);
+    regError.style.color = "green";
+    regError.textContent = "Pendaftaran berhasil! Silakan login.";
+    setTimeout(showLogin, 1000);
+  }
+
+  function login() {
+    const username = document.getElementById("loginUser").value.trim();
+    const password = document.getElementById("loginPass").value.trim();
+    const loginError = document.getElementById("loginError");
+
+    const storedPass = localStorage.getItem(username);
+    if (!storedPass) {
+      loginError.textContent = "Akun tidak ditemukan!";
+      return;
+    }
+    if (storedPass !== password) {
+      loginError.textContent = "Password salah!";
+      return;
+    }
+
+    // Simpan status login
+    localStorage.setItem("loggedInUser", username);
+    document.getElementById("authOverlay").style.display = "none";
+  }
+</script>
+ </headers>
+
+  <main>
+    <section id="store">
+      <div class="hero">
+        <h2>Solusi Digital Market Profesional</h2>
+        <p>Kami bantu Anda dengan layanan kami yang cepat, aman, dan terpercaya.</p>
+      </div>
+
+      <div class="products">
+        <div class="card">
+          <h3>Jasa Unban WhatsApp Permanen</h3>
+          <p class="price">Rp 70.000</p>
+          <button class="btn" onclick="openCheckout('Jasa Unban WhatsApp Permanen', 70000)">Beli Sekarang</button>
+        </div>
+        <div class="card">
+          <h3>Jasa Permanen Tinjau WhatsApp</h3>
+          <p class="price">Rp 20.000</p>
+          <button class="btn" onclick="openCheckout('Jasa Permanen Tinjau WhatsApp', 20000)">Beli Sekarang</button>
+        </div>
+        <div class="card">
+          <h3>Murid Unbanned WhatsApp Private</h3>
+          <p class="price">Rp 10.000 -4 orang tercepat</p>
+          <button class="btn" onclick="openCheckout('Murid Unbanned WhatsApp Private' , 10.000)">Beli Sekarang</button>
+        </div>
+        <div class="card">
+          <h3>Murid Banned Telegram Private</h3>
+          <p class="price">Rp 20.000</p>
+          <button class="btn" onclick="openCheckout('Murid Banned Telegram Private' , 20.000)">Beli Sekarang</button>
+        </div>
+        <div class="card">
+          <h3>Jasa Unban WhatsApp Spam Fast</h3>
+          <p class="price">Rp 15.000</p>
+          <button class="btn" onclick="openCheckout('Jasa Prioritas & Dukungan Cepat', 250000)">Beli Sekarang</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="checkout">
+      <h2>Pembayaran</h2>
+      <p id="selectedProduct"></p>
+      <div class="qris-box">
+        <p>Scan QRIS di bawah untuk membayar. Jangan Lupa Simpan Bukti Tranfer Anda Untuk Di Kirim Ke Admin</p>
+        <img src="qris.jpg" alt="QRIS Ditverse Marketing" />
+      </div>
+      <br><br>
+      <button class="btn" onclick="manualVerify()">Saya sudah bayar</button>
+      <p style="margin-top:20px;color:#03445c;">Sistem juga akan otomatis memverikasi</p>
+    </section>
+  </main>
+
+  <div class="popup" id="chatPopup">
+    <div class="popup-header">Chat Admin</div>
+    <div class="popup-body">
+      <p>Chat Admin Untuk Proses Lebih Lanjut
+      <p>Hubungi admin di Telegram untuk proses lebih lanjut:</p>
+      <a href="https://t.me/CityXlay" target="_blank">@CityXlay</a>
+    </div>
+  </div>
+<!-- Bagian Pertanyaan Umum -->
+<section id="faq" style="padding:80px 10vw;background:white;">
+  <h2 style="color:#007acc;font-size:2rem;text-align:center;margin-bottom:40px;">Pertanyaan Umum</h2>
+
+  <div class="faq-item">
+    <button class="faq-question">❓ Bagaimana cara menggunakan website ini?</button>
+    <div class="faq-answer">
+      <p>Anda cukup memilih produk yang ingin dibeli, klik tombol <b>Beli Sekarang</b>, lalu lakukan pembayaran melalui QRIS yang muncul. Setelah pembayaran terverifikasi, sistem akan menampilkan kontak admin untuk melanjutkan proses.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <button class="faq-question">💰 Bagaimana cara melakukan pembayaran?</button>
+    <div class="faq-answer">
+      <p>Pembayaran dilakukan menggunakan <b>QRIS</b> yang tampil otomatis setelah Anda memilih produk. Anda bisa menggunakan aplikasi e-wallet atau mobile banking untuk memindai QR tersebut.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <button class="faq-question">📞 Bagaimana cara menghubungi admin?</button>
+    <div class="faq-answer">
+      <p>Setelah pembayaran berhasil, tombol chat admin akan muncul otomatis. Anda juga bisa langsung menghubungi developer di Telegram <a href="https://t.me/CityXlay" target="_blank">@CityXlay</a>.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-item {
+    background: #f7fcff;
+    border-radius: 14px;
+    margin-bottom: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  .faq-question {
+    width: 100%;
+    text-align: left;
+    background: #e0f6ff;
+    color: #03445c;
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 16px 20px;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .faq-question:hover {
+    background: #c7edff;
+  }
+
+  .faq-answer {
+    display: none;
+    padding: 18px 25px;
+    background: white;
+    color: #033b50;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .faq-answer a {
+    color: #007acc;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .faq-answer a:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<script>
+  // Script FAQ buka/tutup jawaban
+  const faqBtns = document.querySelectorAll(".faq-question");
+  faqBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const answer = btn.nextElementSibling;
+      answer.style.display = answer.style.display === "block" ? "none" : "block";
+    });
+  });
+</script>
+
+  <footer>
+    © 2025 Ditverse Marketing — Layanan Digital Terpercaya
+  </footer>
+
+  <script>
+    function openCheckout(product, price) {
+      document.getElementById("store").style.display = "none";
+      const checkout = document.getElementById("checkout");
+      checkout.style.display = "block";
+      document.getElementById("selectedProduct").textContent =
+        `Anda memilih ${product} — Total: Rp ${price.toLocaleString()}`;
+
+      // Verifikasi otomatis simulasi
+      setTimeout(() => {
+        showPopup();
+      }, 8000);
+    }
+
+    function manualVerify() {
+      showPopup();
+    }
+
+    function showPopup() {
+      document.getElementById("chatPopup").style.display = "block";
+    }
+  </script>
+  <!-- Tombol Hubungi Developer -->
+<a href="https://t.me/CityXlay" target="_blank" class="contact-dev">
+  💬 Hubungi Developer
+</a>
+
+<style>
+  .contact-dev {
+    position: fixed;
+    bottom: 25px;
+    left: 25px;
+    background: linear-gradient(90deg, #00bfff, #007acc);
+    color: white;
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 14px 22px;
+    border-radius: 50px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+    z-index: 999;
+  }
+
+  .contact-dev:hover {
+    transform: scale(1.08);
+    background: linear-gradient(90deg, #0096e0, #005fa3);
+  }
+
+  @media (max-width: 768px) {
+    .contact-dev {
+      bottom: 20px;
+      left: 20px;
+      font-size: 0.9rem;
+      padding: 12px 20px;
+    }
+  }
+</style>
+</body>
+</html>
